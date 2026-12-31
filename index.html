@@ -1,238 +1,628 @@
-<!doctype html>
-<!--
-THESIS: A government employee register should feel authoritative, legible, and local.
-OWN-WORLD: Deep Damascus-green with warm white surfaces, Arabic editorial typography, tabular ledgers, and restrained status markers.
-STORY: Reviewers understand total coverage, then scan regions and records, then inspect exact employee details.
-FIRST VIEWPORT: A fixed right rail, compact search-led top bar, four evidence cards, one region distribution panel, and one health panel.
-FORM: Dense operational dashboard with an RTL register-ledger staging and no decorative page sections.
--->
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12372a" />
-    <title>استمارة العاملين | مساحة مراجعة البيانات</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="app-shell">
-      <aside class="sidebar" id="sidebar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48"><path d="M24 5 40 12v10c0 11-6.5 18.5-16 21C14.5 40.5 8 33 8 22V12Z"/><path d="M16 24h16M24 16v16"/></svg>
-          </div>
-          <div>
-            <strong>استمارة العاملين</strong>
-            <span>مساحة المراجعة</span>
-          </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة بيانات العاملين — محافظة ريف دمشق</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">رد</div>
+        <div class="brand-text">
+          <h1>بيانات العاملين</h1>
+          <span>ريف دمشق • 2026-12-27</span>
         </div>
+      </div>
 
-        <nav class="nav-list" aria-label="أقسام التطبيق">
-          <button class="nav-item active" data-view="overview">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-            <span>نظرة عامة</span>
-          </button>
-          <button class="nav-item" data-view="employees">
-            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>جميع العاملين</span>
-            <b id="navCount">0</b>
-          </button>
-          <button class="nav-item" data-view="duplicates">
-            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-            <span>التكرارات</span>
-            <b id="duplicateCount">0</b>
-          </button>
-          <button class="nav-item" data-view="notes">
-            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
-            <span>الملاحظات</span>
-          </button>
-        </nav>
-
-        <div class="sidebar-footer">
-          <div class="data-status"><i></i><span>البيانات تعمل محلياً</span></div>
-          <button class="upload-button" id="uploadButton">
-            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
-            استيراد ملف جديد
-          </button>
-          <input type="file" id="fileInput" accept=".xlsx" hidden />
-        </div>
-      </aside>
-
-      <main class="main-content">
-        <header class="topbar">
-          <button class="menu-button" id="menuButton" aria-label="فتح القائمة">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-          <label class="global-search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input id="globalSearch" type="search" placeholder="ابحث بالاسم، الرقم الوطني، المنطقة أو الوَحدة..." autocomplete="off" />
-            <kbd>⌘ K</kbd>
-          </label>
-          <div class="topbar-actions">
-            <button class="icon-button" id="themeButton" aria-label="تبديل المظهر">
-              <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
-            </button>
-            <button class="export-button" id="exportButton">
-              <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-              تصدير
-            </button>
-          </div>
-        </header>
-
-        <section class="view active" id="overviewView">
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow">آخر تحديث: <span id="updatedDate">27-12-2026</span></p>
-              <h1>ملخص الاستمارة الموحدة</h1>
-            </div>
-          </div>
-
-          <div class="stats-grid">
-            <article class="stat stat-primary">
-              <span>إجمالي السجلات</span>
-              <strong id="totalRecords">0</strong>
-              <small>استمارة عاملين</small>
-            </article>
-            <article class="stat">
-              <span>التكرارات المسجلة</span>
-              <strong id="duplicateRecords">0</strong>
-              <small id="duplicateNames">0 اسم مكرر</small>
-            </article>
-            <article class="stat">
-              <span>الاستمارات المسترجعة</span>
-              <strong id="recoveredRecords">0</strong>
-              <small>من أعمدة مزاحة</small>
-            </article>
-            <article class="stat">
-              <span>المناطق الإدارية</span>
-              <strong id="regionsCount">0</strong>
-              <small>منطقة ووحدة</small>
-            </article>
-          </div>
-
-          <div class="overview-grid">
-            <article class="panel distribution-panel">
-              <div class="panel-heading">
-                <div>
-                  <span>توزيع العاملين</span>
-                  <h2>حسب المنطقة الإدارية</h2>
-                </div>
-                <button class="text-button" data-view-target="employees">عرض الكل</button>
-              </div>
-              <div class="region-bars" id="regionBars"></div>
-            </article>
-            <article class="panel health-panel">
-              <div class="panel-heading">
-                <div>
-                  <span>حالة المراجعة</span>
-                  <h2>مؤشرات جودة البيانات</h2>
-                </div>
-              </div>
-              <div class="health-ring">
-                <div class="ring" id="healthRing"><strong id="healthPercent">0%</strong></div>
-                <div class="health-list">
-                  <div><i class="dot green"></i><span>بيانات أساسية</span><b id="baseComplete">0</b></div>
-                  <div><i class="dot amber"></i><span>سجلات بحاجة لمراجعة</span><b id="reviewCount">0</b></div>
-                  <div><i class="dot red"></i><span>تكرارات</span><b id="healthDuplicates">0</b></div>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <article class="panel recent-panel">
-            <div class="panel-heading">
-              <div>
-                <span>أحدث التحميلات</span>
-                <h2>السجلات المعروضة حديثاً</h2>
-              </div>
-              <button class="text-button" data-view-target="employees">فتح السجل الكامل</button>
-            </div>
-            <div class="table-wrap" id="overviewTable"></div>
-          </article>
-        </section>
-
-        <section class="view" id="employeesView">
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow">قاعدة بيانات العاملين</p>
-              <h1>جميع العاملين</h1>
-            </div>
-          </div>
-          <div class="filters-bar">
-            <label>
-              <span>المنطقة</span>
-              <select id="regionFilter"><option value="">جميع المناطق</option></select>
-            </label>
-            <label>
-              <span>الوحدة الإدارية</span>
-              <select id="unitFilter"><option value="">جميع الوحدات</option></select>
-            </label>
-            <label>
-              <span>الحالة</span>
-              <select id="statusFilter">
-                <option value="">جميع السجلات</option>
-                <option value="duplicate">التكرارات فقط</option>
-                <option value="recovered">المسترجعات فقط</option>
-                <option value="review">تحتاج مراجعة</option>
-              </select>
-            </label>
-            <button class="clear-button" id="clearFilters">مسح الفلاتر</button>
-          </div>
-          <article class="panel employees-panel">
-            <div class="table-meta">
-              <span id="resultCount">0 نتيجة</span>
-              <span id="pageInfo">الصفحة 1</span>
-            </div>
-            <div class="table-wrap" id="employeesTable"></div>
-            <div class="pagination" id="pagination"></div>
-          </article>
-        </section>
-
-        <section class="view" id="duplicatesView">
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow">ملاحظات الاستمارة</p>
-              <h1>التكرارات والمسترجعات</h1>
-            </div>
-          </div>
-          <article class="panel">
-            <div class="table-wrap" id="notesTable"></div>
-          </article>
-        </section>
-
-        <section class="view" id="notesView">
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow">توثيق الاستمارة</p>
-              <h1>ملاحظات الملف</h1>
-            </div>
-          </div>
-          <article class="panel notes-document" id="notesDocument"></article>
-        </section>
-      </main>
-    </div>
-
-    <div class="drawer-backdrop" id="drawerBackdrop"></div>
-    <aside class="detail-drawer" id="detailDrawer" aria-hidden="true">
-      <header>
-        <div>
-          <span>تفاصيل الاستمارة</span>
-          <h2 id="drawerName">—</h2>
-        </div>
-        <button class="icon-button" id="closeDrawer" aria-label="إغلاق">
-          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <nav class="nav-list">
+        <div class="nav-section-label">التحليل والعرض</div>
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">📊</span>
+          <span>نظرة عامة</span>
         </button>
-      </header>
-      <div class="drawer-content" id="drawerContent"></div>
+        <button class="nav-item" data-view="table">
+          <span class="nav-icon">📋</span>
+          <span>جدول السجلات</span>
+          <span class="nav-badge" id="navTotalBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="regions">
+          <span class="nav-icon">🗺️</span>
+          <span>المناطق والوحدات</span>
+        </button>
+        <button class="nav-item" data-view="health">
+          <span class="nav-icon">🩺</span>
+          <span>الجاهزية والصحة</span>
+        </button>
+        <button class="nav-item" data-view="skills">
+          <span class="nav-icon">💻</span>
+          <span>المهارات والكوادر</span>
+        </button>
+
+        <div class="nav-section-label">التحكم والاستكشاف</div>
+        <button class="nav-item" data-view="playground">
+          <span class="nav-icon">🎮</span>
+          <span>ملعب البيانات</span>
+        </button>
+        <button class="nav-item" data-view="quality">
+          <span class="nav-icon">⚠️</span>
+          <span>التكرارات وجودة البيانات</span>
+          <span class="nav-badge danger" id="navDupBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="exports">
+          <span class="nav-icon">📥</span>
+          <span>التنزيل والاستيراد</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="dirty-pill" id="dirtyPill">
+          <span>تعديلات محفوظة محلياً</span>
+          <button class="btn btn-sm" id="btnResetOriginal" style="padding:2px 7px;font-size:11px;color:#0f172a;background:#fde68a;border:0">استعادة</button>
+        </div>
+        <div id="sidebarMeta">يعمل بدون إنترنت • حفظ تلقائي</div>
+      </div>
     </aside>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="القائمة">☰</button>
+          <div class="topbar-title">
+            <h2 id="viewHeading">لوحة التحكم التنفيذية</h2>
+            <p id="viewSubtitle">عرض وتحليل وإدارة بيانات موظفي الوحدات الإدارية</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="btnAddEmployee">➕ إضافة موظف</button>
+          <button class="btn" id="btnQuickXlsx">📥 تنزيل Excel</button>
+          <button class="btn" id="btnQuickCsv">📄 CSV</button>
+          <button class="btn btn-icon" id="btnThemeToggle" title="تبديل الوضع الداكن/الفاتح">🌙</button>
+          <button class="btn btn-icon" id="btnPrint" title="طباعة التقرير">🖨️</button>
+        </div>
+      </header>
 
-    <script src="assets/data.js"></script>
-    <script src="assets/jszip.min.js"></script>
-    <script src="app.js"></script>
-  </body>
+      <!-- Global Multi-Facet Filter Bar -->
+      <section class="filter-bar" id="filterBar">
+        <div class="filter-grid">
+          <input type="text" class="input" id="fSearch" placeholder="🔍 ابحث بالاسم، الرقم الوطني، الهاتف، الوحدة، المسمى، أو الملاحظات..." />
+          <select class="select" id="fRegion"><option value="">كل المناطق</option></select>
+          <select class="select" id="fUnit"><option value="">كل الوحدات</option></select>
+          <select class="select" id="fReadiness">
+            <option value="">كل حالات الجاهزية</option>
+            <option value="جاهز تماما">جاهز تماماً</option>
+            <option value="جاهز جزئيا">جاهز جزئياً</option>
+            <option value="غير جاهز">غير جاهز</option>
+            <option value="__EMPTY__">غير محدد</option>
+          </select>
+          <select class="select" id="fDecision">
+            <option value="">كل قرارات اللجنة</option>
+            <option value="مقبول">مقبول</option>
+            <option value="مرفوض">مرفوض</option>
+            <option value="__EMPTY__">بلا قرار</option>
+          </select>
+          <select class="select" id="fFlag">
+            <option value="">كل السجلات</option>
+            <option value="dup">المكررة فقط ⚠️</option>
+            <option value="nodup">بدون المكررة</option>
+            <option value="recovered">المسترجعة فقط ℹ️</option>
+            <option value="chronic">لديهم مرض مزمن / مسجل</option>
+            <option value="disability">لديهم إعاقة مسجلة</option>
+            <option value="rejected_reason">لديهم سبب رفض/تدوير</option>
+            <option value="has_exam">أجابوا أسئلة تخصصية</option>
+          </select>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="btnMoreFilters">فلاتر إضافية ▾</button>
+            <button class="btn btn-sm" id="btnClearFilters" title="مسح جميع الفلاتر">مسح</button>
+          </div>
+        </div>
+
+        <div class="filter-extra hidden" id="filterExtra">
+          <select class="select" id="fContract"><option value="">كل أنواع التعاقد</option></select>
+          <select class="select" id="fGender">
+            <option value="">الجنس (الكل)</option>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+          </select>
+          <select class="select" id="fMarital"><option value="">الحالة الاجتماعية</option></select>
+          <select class="select" id="fComputer"><option value="">مستوى الحاسوب</option></select>
+          <select class="select" id="fLanguage"><option value="">مستوى اللغة</option></select>
+          <select class="select" id="fPhysical">
+            <option value="">القدرة الجسدية</option>
+            <option value="عالية">عالية</option>
+            <option value="متوسطة">متوسطة</option>
+            <option value="منخفضة">منخفضة</option>
+          </select>
+        </div>
+
+        <div class="active-chips" id="activeChips"></div>
+      </section>
+
+      <!-- Views -->
+      <div class="content">
+        <!-- 1. Overview -->
+        <section class="view-panel active" id="view-overview">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-header">
+                <h3>📍 توزيع العاملين حسب المنطقة</h3>
+                <span class="card-sub">اضغط على أي منطقة لتصفية كامل اللوحة</span>
+              </div>
+              <div class="card-body">
+                <div style="display:flex;gap:14px;font-size:11.5px;margin-bottom:10px;color:var(--text-soft);flex-wrap:wrap">
+                  <span><b style="color:#16a34a">■</b> جاهز تماماً</span>
+                  <span><b style="color:#d97706">■</b> جاهز جزئياً</span>
+                  <span><b style="color:#dc2626">■</b> غير جاهز</span>
+                  <span><b style="color:#94a3b8">■</b> غير محدد</span>
+                </div>
+                <div id="chartRegionsOverview"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>✅ الجاهزية للعمل</h3>
+                <span class="card-sub">انقر على شريحة للتصفية</span>
+              </div>
+              <div class="card-body" id="chartReadinessDonut"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>📑 أنواع التعاقد والتعيين</h3>
+                <span class="card-sub">أكثر الصيغ استخداماً</span>
+              </div>
+              <div class="card-body" id="chartContracts"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>🧑‍💼 أكثر المسميات الوظيفية</h3>
+                <div class="tab-pills">
+                  <button class="tab-pill active" id="btnJobNorm">مجمّع ذكي</button>
+                  <button class="tab-pill" id="btnJobRaw">خام</button>
+                </div>
+              </div>
+              <div class="card-body" id="chartJobs"></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3>⚖️ قرارات اللجنة</h3></div>
+              <div class="card-body" id="chartDecisions"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>👥 الجنس</h3></div>
+              <div class="card-body" id="chartGender"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>🎂 الفئات العمرية</h3></div>
+              <div class="card-body" id="chartAges"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>📅 الخط الزمني لإرسال الاستمارات</h3>
+              <span class="card-sub">توزيع الإدخالات حسب اليوم</span>
+            </div>
+            <div class="card-body" id="chartTimeline"></div>
+          </div>
+        </section>
+
+        <!-- 2. Data Table -->
+        <section class="view-panel" id="view-table">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="toolbar-group">
+                <strong id="tableCountText">0 سجل</strong>
+                <div class="tab-pills" id="presetViewPills">
+                  <button class="tab-pill active" data-preset="core">أساسي</button>
+                  <button class="tab-pill" data-preset="job">وظيفي</button>
+                  <button class="tab-pill" data-preset="health">طبي وجاهزية</button>
+                  <button class="tab-pill" data-preset="committee">اللجنة</button>
+                  <button class="tab-pill" data-preset="skills">مهارات</button>
+                  <button class="tab-pill" data-preset="exam">أسئلة تخصصية</button>
+                  <button class="tab-pill" data-preset="all">الكل (61)</button>
+                </div>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-sm" id="btnPickColumns">🗂️ الأعمدة</button>
+                <button class="btn btn-sm" id="btnExportTableCsv">📄 تنزيل المعروض CSV</button>
+                <button class="btn btn-sm btn-primary" id="btnExportTableXlsx">📥 تنزيل المعروض Excel</button>
+              </div>
+            </div>
+
+            <div class="bulk-bar" id="bulkBar">
+              <div><strong id="bulkCount">0</strong> سجل محدد</div>
+              <div class="toolbar-group">
+                <select class="select" id="bulkReadiness" style="width:auto;background:#fff;color:#0f172a;padding:4px 8px">
+                  <option value="">تعيين الجاهزية...</option>
+                  <option value="جاهز تماما">جاهز تماماً</option>
+                  <option value="جاهز جزئيا">جاهز جزئياً</option>
+                  <option value="غير جاهز">غير جاهز</option>
+                </select>
+                <select class="select" id="bulkDecision" style="width:auto;background:#fff;color:#0f172a;padding:4px 8px">
+                  <option value="">تعيين قرار اللجنة...</option>
+                  <option value="مقبول">مقبول</option>
+                  <option value="مرفوض">مرفوض</option>
+                  <option value="__EMPTY__">مسح القرار</option>
+                </select>
+                <button class="btn btn-sm" id="btnApplyBulk" style="background:#14b8a6;color:#fff;border:0">تطبيق</button>
+                <button class="btn btn-sm" id="btnBulkExport" style="background:#38bdf8;color:#0f172a;border:0">تنزيل المحدد</button>
+                <button class="btn btn-sm" id="btnBulkDelete" style="background:#ef4444;color:#fff;border:0">حذف المحدد</button>
+                <button class="btn btn-sm" id="btnBulkClear" style="background:rgba(255,255,255,0.16);color:#fff;border:0">إلغاء التحديد</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="mainDataTable">
+                <thead id="mainTableHead"></thead>
+                <tbody id="mainTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div class="toolbar-group">
+                <span id="pageInfo">صفحة 1</span>
+                <select class="select" id="pageSize" style="width:auto;padding:4px 8px">
+                  <option value="25">25 / صفحة</option>
+                  <option value="50" selected>50 / صفحة</option>
+                  <option value="100">100 / صفحة</option>
+                  <option value="250">250 / صفحة</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-sm" id="btnPageFirst">الأولى</button>
+                <button class="btn btn-sm" id="btnPagePrev">السابق</button>
+                <button class="btn btn-sm" id="btnPageNext">التالي</button>
+                <button class="btn btn-sm" id="btnPageLast">الأخيرة</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Regions & Units -->
+        <section class="view-panel" id="view-regions">
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-header">
+                <h3>🏢 أعلى الوحدات الإدارية عدداً</h3>
+                <div class="toolbar-group">
+                  <input type="text" class="input" id="unitSearchBox" placeholder="ابحث عن وحدة..." style="width:170px;padding:4px 9px" />
+                  <select class="select" id="unitLimitSelect" style="width:auto;padding:4px 8px">
+                    <option value="15">أعلى 15</option>
+                    <option value="30">أعلى 30</option>
+                    <option value="60">أعلى 60</option>
+                    <option value="999">الكل</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body" id="chartUnits"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>🔄 مصدر إسناد الوحدة</h3>
+                <span class="card-sub">المباشرة مقابل المسترجعة تلقائياً</span>
+              </div>
+              <div class="card-body" id="chartSourceDonut"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>📑 جدول ملخص المناطق والوحدات الإدارية</h3>
+              <button class="btn btn-sm btn-primary" id="btnExportRegionsXlsx">📥 تنزيل الملخص Excel</button>
+            </div>
+            <div class="table-scroll" style="max-height:480px">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>المنطقة</th>
+                    <th>الوحدة الإدارية</th>
+                    <th>العدد</th>
+                    <th>ذكور</th>
+                    <th>إناث</th>
+                    <th>جاهز تماماً</th>
+                    <th>جاهز جزئياً</th>
+                    <th>غير جاهز</th>
+                    <th>مقبول</th>
+                    <th>مرفوض</th>
+                    <th>نسبة الجاهزية</th>
+                  </tr>
+                </thead>
+                <tbody id="regionsSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Health & Readiness -->
+        <section class="view-panel" id="view-health">
+          <div class="kpi-grid" id="healthKpiGrid"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>💪 القدرة الجسدية على العمل</h3></div>
+              <div class="card-body" id="chartPhysical"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📊 الجاهزية حسب المنطقة (نسب ومجاميع)</h3></div>
+              <div class="card-body" id="healthRegionMatrix"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>🏥 أكثر الأمراض المزمنة والحالات المذكورة</h3></div>
+              <div class="card-body" id="chartDiseases"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>♿ أنواع الإعاقات المذكورة</h3></div>
+              <div class="card-body" id="chartDisabilities"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🚫 أبرز أسباب الرفض / التدوير / عدم الجاهزية</h3></div>
+            <div class="card-body" id="chartRejectReasons"></div>
+          </div>
+        </section>
+
+        <!-- 5. Skills & Staff -->
+        <section class="view-panel" id="view-skills">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>💻 مستوى العمل على الحاسوب</h3></div>
+              <div class="card-body" id="chartComputer"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>🗣️ مستوى اللغة</h3></div>
+              <div class="card-body" id="chartLanguage"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>🛠️ أبرز البرامج والمهارات المذكورة</h3></div>
+              <div class="card-body" id="chartSoftware"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📅 توزيع سنوات التعيين</h3></div>
+              <div class="card-body" id="chartHireYears"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🎓 أبرز الاختصاصات العلمية</h3></div>
+            <div class="card-body" id="chartSpecialties"></div>
+          </div>
+        </section>
+
+        <!-- 6. Interactive Playground -->
+        <section class="view-panel" id="view-playground">
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <h3>🎮 ملعب البيانات — ابنِ أي مخطط أو جدول محوري بنفسك</h3>
+              <div class="toolbar-group">
+                <button class="btn btn-sm" id="btnPlaySvg">🖼️ تنزيل الرسم SVG</button>
+                <button class="btn btn-sm" id="btnPlayCsv">📄 تنزيل الجدول CSV</button>
+                <button class="btn btn-sm btn-primary" id="btnPlayXlsx">📥 تنزيل Excel</button>
+              </div>
+            </div>
+            <div class="playground-controls">
+              <div class="field-group">
+                <label for="pgColX">العمود الأساسي (المحور)</label>
+                <select class="select" id="pgColX"></select>
+              </div>
+              <div class="field-group">
+                <label for="pgColG">التقسيم الثانوي (اختياري)</label>
+                <select class="select" id="pgColG"></select>
+              </div>
+              <div class="field-group">
+                <label for="pgChartType">نوع العرض</label>
+                <select class="select" id="pgChartType">
+                  <option value="hbar">أعمدة أفقية</option>
+                  <option value="vbar">أعمدة عمودية / مكدّسة</option>
+                  <option value="donut">مخطط دائري (Donut)</option>
+                  <option value="matrix">مصفوفة حرارية</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="pgTopN">عدد الفئات المعروضة: <strong id="pgTopNLabel">12</strong></label>
+                <input type="range" id="pgTopN" min="4" max="30" value="12" />
+              </div>
+              <div class="field-group">
+                <label for="pgIncludeEmpty">القيم الفارغة</label>
+                <select class="select" id="pgIncludeEmpty">
+                  <option value="0">إخفاء الفارغة</option>
+                  <option value="1">إظهار الفارغة</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="pgSort">الترتيب</label>
+                <select class="select" id="pgSort">
+                  <option value="desc">الأكثر أولاً</option>
+                  <option value="asc">الأقل أولاً</option>
+                  <option value="alpha">أبجدياً</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="pgLegend" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px"></div>
+              <div id="pgCanvas"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>📋 جدول الأرقام الناتج</h3></div>
+            <div class="table-scroll" style="max-height:380px">
+              <table class="data-table" id="pgTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Data Quality & Duplicates -->
+        <section class="view-panel" id="view-quality">
+          <div class="anomaly-list" id="anomalyBoxes"></div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <h3 id="qualityPanelTitle">⚠️ مجموعات الأسماء المكررة للمقارنة والمعالجة</h3>
+              <div class="toolbar-group">
+                <div class="tab-pills" id="qualityTabs">
+                  <button class="tab-pill active" data-qtab="dups">التكرارات (حالي + بالاسم)</button>
+                  <button class="tab-pill" data-qtab="notes">ورقة الملاحظات والتكرارات</button>
+                  <button class="tab-pill" data-qtab="anomalies">كاشف الأخطاء والشذوذات</button>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btnExportAuditXlsx">📥 تنزيل تقرير التدقيق Excel</button>
+              </div>
+            </div>
+            <div class="card-body" id="qualityBody"></div>
+          </div>
+        </section>
+
+        <!-- 8. Exports & Imports -->
+        <section class="view-panel" id="view-exports">
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><h3>📤 استيراد ملف جديد أو تحديث البيانات</h3></div>
+            <div class="card-body">
+              <div class="dropzone" id="importDropzone">
+                <input type="file" id="importFileInput" accept=".xlsx,.csv,.json" hidden />
+                <div style="font-size:32px;margin-bottom:6px">📂</div>
+                <strong>اسحب وأفلت ملف Excel (.xlsx) أو CSV أو JSON هنا</strong>
+                <div style="font-size:12px;margin-top:4px;opacity:0.85">أو اضغط للاختيار من جهازك — يتم التحليل محلياً بالكامل داخل المتصفح</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                  <input type="radio" name="importMode" value="replace" checked /> استبدال البيانات الحالية بالكامل
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                  <input type="radio" name="importMode" value="append" /> دمج وإضافة السجلات الجديدة
+                </label>
+                <button class="btn btn-sm btn-danger" id="btnResetOriginal2" style="margin-right:auto">↺ استعادة النسخة الأصلية المرفقة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="export-grid">
+            <div class="export-card">
+              <h4>📗 مصنّف Excel كامل (.xlsx)</h4>
+              <p>يُصدّر الورقتين (<code>البيانات الموحدة</code> + <code>الملاحظات والتكرارات</code>) مع التلوين والتجميد والفلاتر التلقائية.</p>
+              <button class="btn btn-primary" data-exp="full-xlsx">تنزيل الكل Excel</button>
+            </div>
+            <div class="export-card">
+              <h4>🎯 البيانات المفلترة حالياً (.xlsx)</h4>
+              <p>يُصدّر فقط السجلات المطابقة لبحثك وفلاترك الحالية (<strong id="expFilteredCount">0</strong> سجل) بجميع الـ 61 عموداً.</p>
+              <button class="btn btn-navy" data-exp="filtered-xlsx">تنزيل المفلتر Excel</button>
+            </div>
+            <div class="export-card">
+              <h4>🗂️ الأعمدة المعروضة فقط (.xlsx / .csv)</h4>
+              <p>يُصدّر السجلات المفلترة بالأعمدة التي اخترتها حالياً في تبويب الجدول فقط لتقارير خفيفة ومرتّبة.</p>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-primary btn-sm" style="flex:1" data-exp="visible-xlsx">Excel</button>
+                <button class="btn btn-sm" style="flex:1" data-exp="visible-csv">CSV</button>
+              </div>
+            </div>
+            <div class="export-card">
+              <h4>📄 ملف CSV متوافق مع Excel</h4>
+              <p>بترميز UTF-8 BOM لضمان ظهور الحروف العربية بشكل سليم تماماً عند الفتح في Excel أو Google Sheets.</p>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm" style="flex:1" data-exp="filtered-csv">المفلتر CSV</button>
+                <button class="btn btn-sm" style="flex:1" data-exp="full-csv">الكل CSV</button>
+              </div>
+            </div>
+            <div class="export-card">
+              <h4>⚠️ تقرير التدقيق والتكرارات (.xlsx)</h4>
+              <p>يتضمن ورقة التكرارات، ورقة الملاحظات، وورقة الشذوذات المكتشفة تلقائياً (هواتف، تواريخ، قيم غير منطقية).</p>
+              <button class="btn" data-exp="audit-xlsx">تنزيل تقرير التدقيق</button>
+            </div>
+            <div class="export-card">
+              <h4>🗺️ ملخص المناطق والوحدات (.xlsx)</h4>
+              <p>جدول إحصائي جاهز للإدارة العليا يتضمن الأعداد والنسب والجاهزية وقرارات اللجنة لكل وحدة إدارية.</p>
+              <button class="btn" data-exp="regions-xlsx">تنزيل ملخص المناطق</button>
+            </div>
+            <div class="export-card">
+              <h4>🧩 نسخة احتياطية JSON</h4>
+              <p>لحفظ كامل البيانات والتعديلات وإعادة استيرادها لاحقاً في أي جهاز أو متصفح آخر.</p>
+              <button class="btn" data-exp="full-json">تنزيل JSON</button>
+            </div>
+            <div class="export-card">
+              <h4>🖨️ طباعة / حفظ PDF</h4>
+              <p>طباعة التقرير التحليلي أو الصفحة المعروضة حالياً بتنسيق نظيف خالٍ من القوائم والأزرار.</p>
+              <button class="btn" data-exp="print">طباعة / PDF</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Employee Profile / Edit / Add Modal -->
+  <div class="modal-backdrop" id="empModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="empModalTitle">بطاقة الموظف</h3>
+        <button class="modal-close" data-close="empModal">×</button>
+      </div>
+      <div class="modal-tabs" id="empModalTabs">
+        <button class="modal-tab active" data-mtab="personal">شخصي وموقع</button>
+        <button class="modal-tab" data-mtab="job">وظيفي وتعيين</button>
+        <button class="modal-tab" data-mtab="skills">مهارات وصحة</button>
+        <button class="modal-tab" data-mtab="committee">اللجنة والجاهزية</button>
+        <button class="modal-tab" data-mtab="exam">الأسئلة التخصصية</button>
+        <button class="modal-tab" data-mtab="system">بيانات النظام</button>
+      </div>
+      <div class="modal-body" id="empModalBody"></div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-danger btn-sm" id="btnModalDelete">🗑️ حذف السجل</button>
+          <button class="btn btn-sm" id="btnModalPrintCard">🖨️ طباعة البطاقة</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" data-close="empModal">إلغاء</button>
+          <button class="btn btn-primary" id="btnModalSave">💾 حفظ التغييرات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Picker Modal -->
+  <div class="modal-backdrop" id="colModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>🗂️ اختيار الأعمدة المعروضة</h3>
+        <button class="modal-close" data-close="colModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input type="text" class="input" id="colSearch" placeholder="ابحث عن عمود..." style="flex:1" />
+          <button class="btn btn-sm" id="btnColAll">تحديد الكل</button>
+          <button class="btn btn-sm" id="btnColDefault">الافتراضي</button>
+        </div>
+        <div class="col-picker-grid" id="colPickerGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="colPickerCount" style="font-size:12px;color:var(--text-soft)">0 عمود</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn" data-close="colModal">إغلاق</button>
+          <button class="btn btn-primary" id="btnApplyColumns">تطبيق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chartTooltip"></div>
+  <div id="toastWrap"></div>
+
+  <script src="data.js"></script>
+  <script src="xlsx_io.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>
