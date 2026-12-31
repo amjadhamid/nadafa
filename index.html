@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+THESIS: A government employee register should feel authoritative, legible, and local.
+OWN-WORLD: Deep Damascus-green with warm white surfaces, Arabic editorial typography, tabular ledgers, and restrained status markers.
+STORY: Reviewers understand total coverage, then scan regions and records, then inspect exact employee details.
+FIRST VIEWPORT: A fixed right rail, compact search-led top bar, four evidence cards, one region distribution panel, and one health panel.
+FORM: Dense operational dashboard with an RTL register-ledger staging and no decorative page sections.
+-->
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12372a" />
+    <title>استمارة العاملين | مساحة مراجعة البيانات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M24 5 40 12v10c0 11-6.5 18.5-16 21C14.5 40.5 8 33 8 22V12Z"/><path d="M16 24h16M24 16v16"/></svg>
+          </div>
+          <div>
+            <strong>استمارة العاملين</strong>
+            <span>مساحة المراجعة</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="أقسام التطبيق">
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>نظرة عامة</span>
+          </button>
+          <button class="nav-item" data-view="employees">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>جميع العاملين</span>
+            <b id="navCount">0</b>
+          </button>
+          <button class="nav-item" data-view="duplicates">
+            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            <span>التكرارات</span>
+            <b id="duplicateCount">0</b>
+          </button>
+          <button class="nav-item" data-view="notes">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            <span>الملاحظات</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="data-status"><i></i><span>البيانات تعمل محلياً</span></div>
+          <button class="upload-button" id="uploadButton">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+            استيراد ملف جديد
+          </button>
+          <input type="file" id="fileInput" accept=".xlsx" hidden />
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <label class="global-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="globalSearch" type="search" placeholder="ابحث بالاسم، الرقم الوطني، المنطقة أو الوَحدة..." autocomplete="off" />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="topbar-actions">
+            <button class="icon-button" id="themeButton" aria-label="تبديل المظهر">
+              <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+            </button>
+            <button class="export-button" id="exportButton">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              تصدير
+            </button>
+          </div>
+        </header>
+
+        <section class="view active" id="overviewView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">آخر تحديث: <span id="updatedDate">27-12-2026</span></p>
+              <h1>ملخص الاستمارة الموحدة</h1>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat stat-primary">
+              <span>إجمالي السجلات</span>
+              <strong id="totalRecords">0</strong>
+              <small>استمارة عاملين</small>
+            </article>
+            <article class="stat">
+              <span>التكرارات المسجلة</span>
+              <strong id="duplicateRecords">0</strong>
+              <small id="duplicateNames">0 اسم مكرر</small>
+            </article>
+            <article class="stat">
+              <span>الاستمارات المسترجعة</span>
+              <strong id="recoveredRecords">0</strong>
+              <small>من أعمدة مزاحة</small>
+            </article>
+            <article class="stat">
+              <span>المناطق الإدارية</span>
+              <strong id="regionsCount">0</strong>
+              <small>منطقة ووحدة</small>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="panel distribution-panel">
+              <div class="panel-heading">
+                <div>
+                  <span>توزيع العاملين</span>
+                  <h2>حسب المنطقة الإدارية</h2>
+                </div>
+                <button class="text-button" data-view-target="employees">عرض الكل</button>
+              </div>
+              <div class="region-bars" id="regionBars"></div>
+            </article>
+            <article class="panel health-panel">
+              <div class="panel-heading">
+                <div>
+                  <span>حالة المراجعة</span>
+                  <h2>مؤشرات جودة البيانات</h2>
+                </div>
+              </div>
+              <div class="health-ring">
+                <div class="ring" id="healthRing"><strong id="healthPercent">0%</strong></div>
+                <div class="health-list">
+                  <div><i class="dot green"></i><span>بيانات أساسية</span><b id="baseComplete">0</b></div>
+                  <div><i class="dot amber"></i><span>سجلات بحاجة لمراجعة</span><b id="reviewCount">0</b></div>
+                  <div><i class="dot red"></i><span>تكرارات</span><b id="healthDuplicates">0</b></div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading">
+              <div>
+                <span>أحدث التحميلات</span>
+                <h2>السجلات المعروضة حديثاً</h2>
+              </div>
+              <button class="text-button" data-view-target="employees">فتح السجل الكامل</button>
+            </div>
+            <div class="table-wrap" id="overviewTable"></div>
+          </article>
+        </section>
+
+        <section class="view" id="employeesView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">قاعدة بيانات العاملين</p>
+              <h1>جميع العاملين</h1>
+            </div>
+          </div>
+          <div class="filters-bar">
+            <label>
+              <span>المنطقة</span>
+              <select id="regionFilter"><option value="">جميع المناطق</option></select>
+            </label>
+            <label>
+              <span>الوحدة الإدارية</span>
+              <select id="unitFilter"><option value="">جميع الوحدات</option></select>
+            </label>
+            <label>
+              <span>الحالة</span>
+              <select id="statusFilter">
+                <option value="">جميع السجلات</option>
+                <option value="duplicate">التكرارات فقط</option>
+                <option value="recovered">المسترجعات فقط</option>
+                <option value="review">تحتاج مراجعة</option>
+              </select>
+            </label>
+            <button class="clear-button" id="clearFilters">مسح الفلاتر</button>
+          </div>
+          <article class="panel employees-panel">
+            <div class="table-meta">
+              <span id="resultCount">0 نتيجة</span>
+              <span id="pageInfo">الصفحة 1</span>
+            </div>
+            <div class="table-wrap" id="employeesTable"></div>
+            <div class="pagination" id="pagination"></div>
+          </article>
+        </section>
+
+        <section class="view" id="duplicatesView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">ملاحظات الاستمارة</p>
+              <h1>التكرارات والمسترجعات</h1>
+            </div>
+          </div>
+          <article class="panel">
+            <div class="table-wrap" id="notesTable"></div>
+          </article>
+        </section>
+
+        <section class="view" id="notesView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">توثيق الاستمارة</p>
+              <h1>ملاحظات الملف</h1>
+            </div>
+          </div>
+          <article class="panel notes-document" id="notesDocument"></article>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="detail-drawer" id="detailDrawer" aria-hidden="true">
+      <header>
+        <div>
+          <span>تفاصيل الاستمارة</span>
+          <h2 id="drawerName">—</h2>
+        </div>
+        <button class="icon-button" id="closeDrawer" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="drawer-content" id="drawerContent"></div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/jszip.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
